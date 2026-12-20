@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Spending</title>
+<meta name="theme-color" content="#c8371e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spending">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="month">
+    <button class="icon" id="prev" aria-label="Previous month">‹</button>
+    <h1 id="mlabel">Spending</h1>
+    <button class="icon" id="next" aria-label="Next month">›</button>
+  </div>
+  <p class="sync" id="sync"></p>
+</header>
+
+<main>
+  <!-- Inbox: transactions without a category -->
+  <section id="v-inbox" class="view">
+    <div class="hero" id="inboxHero"></div>
+    <div id="inboxList"></div>
+  </section>
+
+  <!-- Month summary + all transactions -->
+  <section id="v-month" class="view" hidden>
+    <div class="totals" id="totals"></div>
+    <div id="cats"></div>
+    <h2>All transactions</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search" aria-label="Search transactions">
+      <select id="fcat" aria-label="Filter by category"></select>
+      <select id="fwho" aria-label="Filter by person"></select>
+    </div>
+    <div id="allList"></div>
+  </section>
+
+  <!-- Add a cash purchase -->
+  <section id="v-add" class="view" hidden>
+    <h2>Add a purchase</h2>
+    <p class="small">For cash, Venmo or anything the bank sync won't see. Bank and card purchases show up by themselves.</p>
+    <form id="addForm" autocomplete="off">
+      <label for="aAmt">Amount ($)</label><input id="aAmt" inputmode="decimal" required placeholder="0.00">
+      <label class="check"><input type="checkbox" id="aRefund"> This is money coming in (refund or income)</label>
+      <label for="aDesc">Where / what</label><input id="aDesc" required placeholder="e.g. School lunch money">
+      <label for="aDate">Date</label><input id="aDate" type="date" required>
+      <label>Category</label><div class="chips" id="aCats"></div>
+      <label>Who</label><div class="chips" id="aWho"></div>
+      <label for="aNotes">Note (optional)</label><input id="aNotes">
+      <button class="pri" type="submit" id="aSave">Add purchase</button>
+    </form>
+  </section>
+
+  <!-- Settings -->
+  <section id="v-set" class="view" hidden>
+    <h2>This phone</h2>
+    <label for="me">Who uses this phone?</label>
+    <select id="me"></select>
+    <p class="small">New tags default to this person.</p>
+
+    <h2>Categories and monthly budgets</h2>
+    <p class="small">"Spending" off means it's left out of the totals, as with income and card payments.</p>
+    <div id="catEd"></div>
+    <button type="button" id="addCat">Add category</button>
+
+    <h2>Family members</h2>
+    <div id="memEd"></div>
+    <button type="button" id="addMem">Add person</button>
+    <div class="row"><button class="pri" type="button" id="saveSet">Save categories and family</button></div>
+    <p class="small" id="setMsg"></p>
+
+    <h2>Connection</h2>
+    <p class="small" id="connInfo"></p>
+    <div class="row">
+      <button type="button" id="shareSetup">Copy setup link for family</button>
+      <button type="button" id="disconnect">Disconnect this phone</button>
+    </div>
+  </section>
+
+  <!-- First-run connect -->
+  <section id="v-connect" class="view" hidden>
+    <h2>Connect to your family sheet</h2>
+    <p>Paste the two things from the sheet's setup steps. You only do this once on each phone.</p>
+    <form id="connForm" autocomplete="off">
+      <label for="cUrl">Web app URL</label><input id="cUrl" type="url" required placeholder="https://script.google.com/macros/s/…/exec">
+      <label for="cKey">Family passcode</label><input id="cKey" type="password" required>
+      <button class="pri" type="submit" id="cGo">Connect</button>
+      <p class="small" id="cMsg"></p>
+    </form>
+  </section>
+</main>
+
+<nav id="tabs">
+  <button data-v="inbox" aria-current="page"><span class="ico">●</span>To tag<b id="badge" hidden></b></button>
+  <button data-v="month"><span class="ico">▤</span>Month</button>
+  <button data-v="add"><span class="ico">＋</span>Add</button>
+  <button data-v="set"><span class="ico">⚙</span>Settings</button>
+</nav>
+
+<!-- Tag / edit sheet -->
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" hidden>
+  <div class="grab"></div>
+  <div class="shead">
+    <div><h3 id="sTitle"></h3><p class="small" id="sSub"></p></div>
+    <strong id="sAmt"></strong>
+  </div>
+  <div id="sEditable" hidden>
+    <label for="sDesc">Where / what</label><input id="sDesc">
+    <div class="two"><div><label for="sAmount">Amount ($, minus = spending)</label><input id="sAmount" inputmode="decimal"></div>
+    <div><label for="sDate">Date</label><input id="sDate" type="date"></div></div>
+  </div>
+  <label>Category</label><div class="chips" id="sCats"></div>
+  <label>Who</label><div class="chips" id="sWho"></div>
+  <label for="sNotes">Note</label><input id="sNotes">
+  <div class="row">
+    <button class="pri" type="button" id="sSave">Save</button>
+    <button type="button" id="sClose">Cancel</button>
+    <button type="button" id="sDel" class="danger" hidden>Delete</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span></div>
+<script src="app.js"></script>
+</body>
+</html>
